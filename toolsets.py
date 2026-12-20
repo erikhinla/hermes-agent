@@ -208,6 +208,12 @@ TOOLSETS = {
         "includes": []
     },
 
+    "googledrive": {
+        "description": "Google Drive file search, read, upload and update (shared drives included)",
+        "tools": ["gdrive_list_shared_drives", "gdrive_search", "gdrive_read_file", "gdrive_upload_file", "gdrive_update_file"],
+        "includes": []
+    },
+
 
     # Scenario-specific toolsets
     
