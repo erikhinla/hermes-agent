@@ -92,6 +92,7 @@ CONFIGURABLE_TOOLSETS = [
     ("cronjob",         "⏰ Cron Jobs",                 "create/list/update/pause/resume/run, with optional attached skills"),
     ("rl",              "🧪 RL Training",               "Tinker-Atropos training tools"),
     ("homeassistant",    "🏠 Home Assistant",           "smart home device control"),
+    ("googledrive",     "📁 Google Drive",             "search, read, upload, update (shared drives included)"),
 ]
 
 # Toolsets that are OFF by default for new installs.

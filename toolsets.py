@@ -64,6 +64,9 @@ _HERMES_CORE_TOOLS = [
     "honcho_context", "honcho_profile", "honcho_search", "honcho_conclude",
     # Home Assistant smart home control (gated on HASS_TOKEN via check_fn)
     "ha_list_entities", "ha_get_state", "ha_list_services", "ha_call_service",
+    # Google Drive (gated on GOOGLE_DRIVE_REFRESH_TOKEN via check_fn)
+    "gdrive_list_shared_drives", "gdrive_search", "gdrive_read_file",
+    "gdrive_upload_file", "gdrive_update_file",
 ]
 
 
