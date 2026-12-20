@@ -117,6 +117,23 @@ TOOLSETS = {
         ["computer_use"],
     ),
     "terminal": _ts("Terminal/command execution and process management tools", ["terminal", "process_manage"]),
+    "googledrive": _ts(
+        "Google Drive file tools - search, read, upload, update, create folders, "
+        "move files and archive superseded files into an 'archive' subfolder "
+        "(nothing deleted). Shared-drive aware. Requires GOOGLE_DRIVE_CLIENT_ID, "
+        "GOOGLE_DRIVE_CLIENT_SECRET and GOOGLE_DRIVE_REFRESH_TOKEN, or "
+        "GOOGLE_DRIVE_TOKEN_FILE pointing at an authorized-user JSON.",
+        [
+            "gdrive_list_shared_drives",
+            "gdrive_search",
+            "gdrive_read_file",
+            "gdrive_upload_file",
+            "gdrive_update_file",
+            "gdrive_create_folder",
+            "gdrive_move_file",
+            "gdrive_archive_file",
+        ],
+    ),
     "skills": _ts(
         "Access, create, edit, and manage skill documents with specialized "
         "instructions and knowledge",
@@ -746,6 +763,7 @@ CONFIGURABLE_TOOLSETS = [
     ("discord",         "💬 Discord (read/participate)", "fetch messages, search members, create thread"),
     ("discord_admin",   "🛡️  Discord Server Admin",    "list channels/roles, pin, assign roles"),
     ("computer_use",     "🖱️  Computer Use (macOS/Windows/Linux)", "background desktop control via cua-driver"),
+    ("googledrive",      "📁 Google Drive",             "gdrive search/read/upload/update/create/move/archive (shared-drive aware)"),
 ]
 
 
