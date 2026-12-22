@@ -2661,6 +2661,8 @@ from hermes_cli.config_defaults_env import OptionalEnvVars, _base_url, _env, _ms
 # Optional environment variables that enhance functionality. Feeds the dashboard keys page and setup
 # checklists; category: provider|tool|skill|messaging|setting, advanced=True hides from checklists,
 # tools=[...] lists the model tools the key unlocks. Provider entries: config_provider_env (on first read).
+_GDRIVE_TOOLS = ["gdrive_list_shared_drives", "gdrive_search", "gdrive_read_file", "gdrive_upload_file", "gdrive_update_file", "gdrive_create_folder", "gdrive_move_file", "gdrive_archive_file"]
+
 OPTIONAL_ENV_VARS = OptionalEnvVars({
     # ── Provider (handled in provider selection, not shown in checklists) ──
     "NOUS_BASE_URL": _base_url("Nous Portal"),
@@ -2838,6 +2840,20 @@ OPTIONAL_ENV_VARS = OptionalEnvVars({
         "Firecrawl browser session TTL in seconds (optional, default 300)",
         "Browser session TTL (seconds)", tools=["browser_exec"],
         password=False),
+    "GOOGLE_DRIVE_CLIENT_ID": _tool("Google OAuth client ID for the Google Drive toolset",
+        "Google Drive OAuth client ID", "https://console.cloud.google.com/apis/credentials",
+        tools=_GDRIVE_TOOLS, password=False),
+    "GOOGLE_DRIVE_CLIENT_SECRET": _tool("Google OAuth client secret for the Google Drive toolset",
+        "Google Drive OAuth client secret", "https://console.cloud.google.com/apis/credentials",
+        tools=_GDRIVE_TOOLS),
+    "GOOGLE_DRIVE_REFRESH_TOKEN": _tool("Google OAuth refresh token (Drive scope) for the Google Drive toolset",
+        "Google Drive OAuth refresh token", "https://developers.google.com/identity/protocols/oauth2",
+        tools=_GDRIVE_TOOLS),
+    "GOOGLE_DRIVE_TOKEN_FILE": _tool(
+        "Path to a google-auth authorized-user JSON (client_id, client_secret, refresh_token); "
+        "alternative to the three GOOGLE_DRIVE_* values",
+        "Google Drive credentials JSON path (leave empty to use the values above)",
+        tools=_GDRIVE_TOOLS, password=False, advanced=True),
     "FAL_KEY": _tool("FAL API key for image and video generation", "FAL API key", "https://fal.ai/",
         tools=["image_generate", "video_generate"]),
     "KREA_API_KEY": _tool("Krea API key for Krea 3 and Krea 2 image generation",

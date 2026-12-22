@@ -24,11 +24,15 @@ memory until shortly before they expire.
 """
 
 import asyncio
+import hashlib
 import json
 import logging
 import os
 import time
 from typing import Any, Dict, Optional, Tuple
+
+from agent.secret_scope import get_secret_str
+from hermes_constants import hermes_home_key
 
 logger = logging.getLogger(__name__)
 
@@ -37,7 +41,9 @@ _API = "https://www.googleapis.com/drive/v3"
 _UPLOAD_API = "https://www.googleapis.com/upload/drive/v3"
 
 # Cached access token: (token, expires_at_epoch)
-_ACCESS_TOKEN: tuple[str, float] = ("", 0.0)
+# Access tokens keyed by profile home and credential identity, so one process
+# serving several profiles never hands one account's token to another.
+_ACCESS_TOKENS: dict[tuple[str, str], tuple[str, float]] = {}
 
 # Max bytes returned by gdrive_read_file, to keep tool output bounded.
 _MAX_READ_BYTES = 200_000
@@ -64,14 +70,14 @@ _DRIVE_FLAGS = {
 def _get_credentials() -> dict[str, str]:
     """Return {client_id, client_secret, refresh_token}, empty strings if unset."""
     creds = {
-        "client_id": os.getenv("GOOGLE_DRIVE_CLIENT_ID", ""),
-        "client_secret": os.getenv("GOOGLE_DRIVE_CLIENT_SECRET", ""),
-        "refresh_token": os.getenv("GOOGLE_DRIVE_REFRESH_TOKEN", ""),
+        "client_id": get_secret_str("GOOGLE_DRIVE_CLIENT_ID"),
+        "client_secret": get_secret_str("GOOGLE_DRIVE_CLIENT_SECRET"),
+        "refresh_token": get_secret_str("GOOGLE_DRIVE_REFRESH_TOKEN"),
     }
     if all(creds.values()):
         return creds
 
-    path = os.getenv("GOOGLE_DRIVE_TOKEN_FILE", "")
+    path = get_secret_str("GOOGLE_DRIVE_TOKEN_FILE")
     if path and os.path.isfile(path):
         try:
             with open(path, "r", encoding="utf-8") as fh:
@@ -112,17 +118,19 @@ def _run_async(coro):
 
 async def _get_access_token() -> str:
     """Return a valid access token, minting a new one from the refresh token."""
-    global _ACCESS_TOKEN
-    token, expires_at = _ACCESS_TOKEN
-    if token and time.time() < expires_at - 60:
-        return token
-
     creds = _get_credentials()
     if not (creds["client_id"] and creds["client_secret"] and creds["refresh_token"]):
         raise RuntimeError(
             "Google Drive credentials are not configured "
             "(set GOOGLE_DRIVE_REFRESH_TOKEN or GOOGLE_DRIVE_TOKEN_FILE)"
         )
+    identity = hashlib.sha256(
+        f"{creds['client_id']}\0{creds['refresh_token']}".encode("utf-8")
+    ).hexdigest()
+    cache_key = (hermes_home_key(), identity)
+    token, expires_at = _ACCESS_TOKENS.get(cache_key, ("", 0.0))
+    if token and time.time() < expires_at - 60:
+        return token
 
     import aiohttp
 
@@ -140,7 +148,7 @@ async def _get_access_token() -> str:
             data = json.loads(body)
 
     token = data["access_token"]
-    _ACCESS_TOKEN = (token, time.time() + int(data.get("expires_in", 3600)))
+    _ACCESS_TOKENS[cache_key] = (token, time.time() + int(data.get("expires_in", 3600)))
     return token
 
 
@@ -170,7 +178,8 @@ async def _api_request(
                     f"Drive API {resp.status}: {(await resp.text())[:500]}"
                 )
             if as_text:
-                raw = await resp.read()
+                # Read at most one byte past the cap so a large file is never fully buffered.
+                raw = await resp.content.read(_MAX_READ_BYTES + 1)
                 truncated = len(raw) > _MAX_READ_BYTES
                 text = raw[:_MAX_READ_BYTES].decode("utf-8", errors="replace")
                 return text, truncated

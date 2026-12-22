@@ -301,7 +301,15 @@ TOOL_CATEGORIES: dict[str, dict[str, Any]] = {
 # Env-var fallback for toolsets NOT in TOOL_CATEGORIES. `vision` is only a presence marker (reconfigure menu +
 # "[no API key]" suffix): setup runs `_configure_vision_backend()` and `_toolset_has_keys("vision")` uses
 # `resolve_vision_provider_client()` — never forcing OpenRouter.
-TOOLSET_ENV_REQUIREMENTS = {"vision": [("OPENROUTER_API_KEY", "https://openrouter.ai/keys")]}
+_GDRIVE_CREDENTIALS_URL = "https://console.cloud.google.com/apis/credentials"
+TOOLSET_ENV_REQUIREMENTS = {
+    "vision": [("OPENROUTER_API_KEY", "https://openrouter.ai/keys")],
+    "googledrive": [
+        ("GOOGLE_DRIVE_CLIENT_ID", _GDRIVE_CREDENTIALS_URL),
+        ("GOOGLE_DRIVE_CLIENT_SECRET", _GDRIVE_CREDENTIALS_URL),
+        ("GOOGLE_DRIVE_REFRESH_TOKEN", _GDRIVE_CREDENTIALS_URL),
+    ],
+}
 
 # --- Platform / Toolset Helpers ---
 _PLATFORM_ENABLE_ENV_VARS = (
